@@ -1,21 +1,24 @@
-export default function Home() {
+import { createClient } from "@/lib/supabase/server";
+import { EquipmentBookingApp } from "./equipment-booking-app";
+
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const supabase = await createClient();
+  const [{ data: equipment, error: equipmentError }, { data: bookings, error: bookingsError }] =
+    await Promise.all([
+      supabase.from("equipment").select("*").order("name"),
+      supabase
+        .from("bookings")
+        .select("*, equipment(*)")
+        .order("starts_at", { ascending: true }),
+    ]);
+
   return (
-    <main className="min-h-screen flex items-center justify-center p-8">
-      <div className="max-w-xl text-center space-y-4">
-        <h1 className="text-4xl font-bold tracking-tight">vibe-stack-supabase</h1>
-        <p className="text-neutral-500">
-          Edit{" "}
-          <code className="bg-neutral-100 px-1.5 py-0.5 rounded text-sm">
-            app/page.tsx
-          </code>{" "}
-          to start building.
-        </p>
-        <p className="text-xs text-neutral-400">
-          See{" "}
-          <code className="bg-neutral-100 px-1.5 py-0.5 rounded">CLAUDE.md</code>{" "}
-          for project conventions and gstack workflow.
-        </p>
-      </div>
-    </main>
+    <EquipmentBookingApp
+      initialEquipment={equipment ?? []}
+      initialBookings={bookings ?? []}
+      connectionError={equipmentError?.message ?? bookingsError?.message ?? null}
+    />
   );
 }
