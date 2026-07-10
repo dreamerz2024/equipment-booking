@@ -1,41 +1,49 @@
-# vibe-stack-supabase
+# Equiply
 
-Next.js 15 + Supabase starter for shipping vibe-coded apps fast. Clone, provision, build.
+A public, demo-ready university equipment booking application built with Next.js and Supabase.
+
+## What works
+
+- Browse current equipment availability without signing in.
+- Create a real reservation that persists to Supabase.
+- Prevent overlapping confirmed bookings at the database layer.
+- Complete or cancel bookings and immediately release availability.
+- Add, edit, and remove equipment from the asset register.
+- Review upcoming reservations and recorded utilisation hours.
+- Use the full workflow on desktop or mobile.
 
 ## Stack
 
-| Layer | Choice |
-|---|---|
-| Framework | Next.js 15 (App Router, React 19, Server Actions) |
-| Language | TypeScript strict |
-| Styles | Tailwind CSS v4 (CSS-first, no config file) |
-| Auth + DB | Supabase (`@supabase/ssr`) |
-| Package manager | Bun |
-| Deploy | Vercel |
+- Next.js 15 App Router and React 19
+- Supabase Postgres, REST API, and row-level security
+- TypeScript and Tailwind CSS 4
+- Vercel deployment from the `main` branch
 
-## Quick start
+## Local development
 
-```bash
-bun install
-cp .env.example .env.local   # fill in your Supabase keys
-bun dev
+Create `.env.local` with:
+
+```text
+NEXT_PUBLIC_SUPABASE_URL=...
+NEXT_PUBLIC_SUPABASE_ANON_KEY=...
 ```
 
-Open http://localhost:3000. Edit `app/page.tsx` to start building.
+Then run:
 
-## Provisioning a new project
+```bash
+npm install
+npm run dev
+```
 
-Use the `/new-vibe-project <name>` skill (see `claude-dotfiles` repo) which:
-1. Clones this template and renames it
-2. Creates a new GitHub repo and pushes
-3. Creates a Supabase project and injects URL + anon key
-4. Creates a Vercel project linked to the GitHub repo
-5. Triggers first deploy and returns the preview URL
+Apply [`supabase/migrations/202607100001_initial_equipment_booking.sql`](supabase/migrations/202607100001_initial_equipment_booking.sql) to a Supabase project before opening the app.
 
-## Working with AI
+## Verification
 
-See [CLAUDE.md](CLAUDE.md) for conventions. This repo is pre-wired for gstack — start with `/office-hours`.
+```bash
+npm run typecheck
+npm run build
+```
 
-## Switching to Neon
+The verified success path creates a booking through the public role, reads it back, rejects an overlapping reservation with PostgreSQL error `23P01`, and releases the slot when the booking is cancelled.
 
-If you need Postgres without Supabase (e.g. prefer Drizzle ORM + Clerk for auth), a `vibe-stack-neon` variant is planned. For now: fork this and swap `@supabase/ssr` for `drizzle-orm` + `@neondatabase/serverless`, add Clerk or NextAuth.
+See [`docs/CASE_STUDY.md`](docs/CASE_STUDY.md) for the product case study.
